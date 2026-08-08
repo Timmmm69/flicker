@@ -1,0 +1,69 @@
+Migrations are generated based on changes made by the agent in your app, learn more.
+CREATE TABLE "feedbacks" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"company_id" uuid NOT NULL,
+	"department_id" uuid NOT NULL,
+	"category" varchar(50) NOT NULL,
+	"text" text NOT NULL,
+	"has_solution" boolean DEFAULT false,
+	"status" varchar(20) DEFAULT 'new' NOT NULL,
+	"likes" integer DEFAULT 0 NOT NULL,
+	"hearts" integer DEFAULT 0 NOT NULL,
+	"created_at" timestamp DEFAULT now()
+);
+CREATE TABLE "general_tips" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"content" text NOT NULL,
+	"is_active" boolean DEFAULT true,
+	"created_at" timestamp DEFAULT now()
+);
+CREATE TABLE "targeted_tips" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"metric" varchar(20) NOT NULL,
+	"content" text NOT NULL,
+	"is_active" boolean DEFAULT true,
+	"created_at" timestamp DEFAULT now()
+);
+CREATE TABLE "user_tips_history" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
+	"tip_id" uuid NOT NULL,
+	"tip_type" varchar(10) NOT NULL,
+	"metric" varchar(20),
+	"week_year" varchar(10) NOT NULL,
+	"shown_at" timestamp DEFAULT now()
+);
+DROP INDEX "idx_checkin_responses_user_id";
+DROP INDEX "idx_checkin_responses_user_week";
+DROP INDEX "idx_checkin_responses_week_year";
+DROP INDEX "idx_anonymous_feedback_department_id";
+DROP INDEX "idx_anonymous_feedback_dept_week";
+DROP INDEX "idx_anonymous_feedback_week_year";
+DROP INDEX "idx_users_company_active_role";
+DROP INDEX "idx_users_company_id";
+DROP INDEX "idx_users_department_active";
+DROP INDEX "idx_users_department_id";
+DROP INDEX "idx_users_is_active";
+DROP INDEX "idx_users_role";
+DROP INDEX "idx_departments_company_id";
+DROP INDEX "idx_departments_invite_code";
+DROP INDEX "idx_departments_is_active";
+ALTER TABLE "departments" ADD COLUMN "checkin_day" integer DEFAULT 5 NOT NULL;
+ALTER TABLE "feedbacks" ADD CONSTRAINT "feedbacks_company_id_companies_id_fk" FOREIGN KEY ("company_id") REFERENCES "public"."companies"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "feedbacks" ADD CONSTRAINT "feedbacks_department_id_departments_id_fk" FOREIGN KEY ("department_id") REFERENCES "public"."departments"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "user_tips_history" ADD CONSTRAINT "user_tips_history_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+CREATE INDEX "feedback_category_idx" ON "feedbacks" USING btree ("category");
+CREATE INDEX "feedback_company_idx" ON "feedbacks" USING btree ("company_id");
+CREATE INDEX "feedback_created_idx" ON "feedbacks" USING btree ("created_at");
+CREATE INDEX "feedback_department_idx" ON "feedbacks" USING btree ("department_id");
+CREATE INDEX "feedback_status_idx" ON "feedbacks" USING btree ("status");
+CREATE INDEX "general_tips_active_idx" ON "general_tips" USING btree ("is_active");
+CREATE INDEX "targeted_tips_active_idx" ON "targeted_tips" USING btree ("is_active");
+CREATE INDEX "targeted_tips_metric_idx" ON "targeted_tips" USING btree ("metric");
+CREATE INDEX "user_tips_history_date_range_idx" ON "user_tips_history" USING btree ("user_id","shown_at");
+CREATE INDEX "user_tips_history_tip_idx" ON "user_tips_history" USING btree ("tip_id");
+CREATE INDEX "user_tips_history_user_idx" ON "user_tips_history" USING btree ("user_id");
+CREATE INDEX "user_tips_history_week_idx" ON "user_tips_history" USING btree ("week_year");
+You may notice a temporary downtime of your deployment. What's happening?
+Database changes sometimes require stopping your app temporarily to avoid conflicts during the update process
+This prevents data loss or corruption that could happen if users were still using the app during the change
